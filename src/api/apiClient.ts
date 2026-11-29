@@ -1,8 +1,10 @@
-const isLocal = import.meta.env.VITE_IS_LOCAL === "true";
+const DEFAULT_PROD_URL = "https://nsir4pvum5npq5h2cfojgepfrq0hlerg.lambda-url.ap-south-1.on.aws/api/v1";
+
+const isLocal = (import.meta.env.VITE_IS_LOCAL || "").toString().trim() === "true";
 const rawApiUrl = isLocal
-    ? import.meta.env.VITE_LOCAL_API_URL
-    : import.meta.env.VITE_PRODUCTION_API_URL;
-const API_URL = (rawApiUrl || "").replace(/\/+$/, "");
+    ? (import.meta.env.VITE_LOCAL_API_URL || "http://localhost:8085/api/v1")
+    : (import.meta.env.VITE_PRODUCTION_API_URL || DEFAULT_PROD_URL);
+const API_URL = (rawApiUrl || DEFAULT_PROD_URL).toString().trim().replace(/\/+$/, "");
 
 export const apiClient = {
     fetch: async (endpoint: string, options: RequestInit = {}) => {
