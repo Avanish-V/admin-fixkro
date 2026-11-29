@@ -19,11 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Pencil, Trash2, Eye, Filter, Loader2, X } from "lucide-react";
+import { Pencil, Trash2, Eye, Filter, Plus, X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { fetchCategories, CategoryResponse } from "@/api/categories";
 import {
   fetchProductsByCategory,
@@ -53,7 +53,7 @@ const Products = () => {
       if (data.length > 0) {
         setSelectedCategoryId(data[0].categoryId);
       }
-    } catch (error) {
+    } catch {
       toast({ title: "Error", description: "Failed to load categories", variant: "destructive" });
     }
   };
@@ -69,7 +69,7 @@ const Products = () => {
     try {
       const data = await fetchProductsByCategory(categoryId, status);
       setProducts(data);
-    } catch (error) {
+    } catch {
       toast({ title: "Error", description: "Failed to load products", variant: "destructive" });
     } finally {
       setIsLoading(false);
@@ -81,8 +81,8 @@ const Products = () => {
     try {
       await deleteProduct(id);
       toast({ title: "Deleted", description: "Product has been removed" });
-      if (selectedCategoryId !== null) loadProducts(selectedCategoryId);
-    } catch (error) {
+      if (selectedCategoryId !== null) loadProducts(selectedCategoryId, statusFilter);
+    } catch {
       toast({ title: "Error", description: "Failed to delete product", variant: "destructive" });
     }
   };
@@ -93,209 +93,223 @@ const Products = () => {
       await toggleProductStatus(productId, newStatus);
 
       // Update local state
-      setProducts(prev => prev.map(p =>
-        p.productId === productId ? { ...p, status: newStatus } : p
-      ));
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.productId === productId ? { ...p, status: newStatus } : p
+        )
+      );
 
       toast({
         title: newStatus ? "Activated" : "Deactivated",
         description: `${title} is now ${newStatus ? "active" : "inactive"}`,
       });
-    } catch (error) {
+    } catch {
       toast({
         title: "Error",
         description: "Failed to update product status",
-        variant: "destructive"
+        variant: "destructive",
       });
     }
   };
 
-  const selectedCategoryName = categories.find(c => c.categoryId === selectedCategoryId)?.title || "Unknown";
+  const selectedCategoryName =
+    categories.find((c) => c.categoryId === selectedCategoryId)?.title || "All Categories";
 
   return (
     <AdminLayout>
-      <div className="flex flex-col gap-4 mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Products</h1>
-            <p className="text-muted-foreground">Manage your repair and maintenance services</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-card p-2 rounded-xl border border-border">
-              <Label className="text-muted-foreground ml-2 text-sm">Category:</Label>
-              <Select
-                value={selectedCategoryId?.toString()}
-                onValueChange={(v) => setSelectedCategoryId(parseInt(v))}
-              >
-                <SelectTrigger className="w-[160px] bg-secondary/50 border-none">
-                  <SelectValue placeholder="Select Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat.categoryId} value={cat.categoryId.toString()}>
-                      {cat.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+      <div className="w-full space-y-4 sm:space-y-6">
+        {/* Page Header with authoritative Add Product action */}
+        <PageHeader
+          title="Products & Services"
+          description="Manage repair catalogs, service pricing, and active status"
+          action={{
+            label: "Add Product",
+            onClick: () => navigate("/products/new"),
+            icon: Plus,
+          }}
+        />
 
-            <div className="flex items-center gap-2 bg-card p-2 rounded-xl border border-border">
-              <Label className="text-muted-foreground ml-2 text-sm">Status:</Label>
-              <Select
-                value={statusFilter}
-                onValueChange={setStatusFilter}
-              >
-                <SelectTrigger className="w-[120px] bg-secondary/50 border-none">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => navigate("/products/new")}
-              className="btn-gradient px-4 py-2 rounded-xl font-medium text-sm"
+        {/* Clean, Mobile-Adaptable Filters Bar */}
+        <div className="glass-card p-3 rounded-xl border border-border/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+            {/* Category Select (No Label, Clean Placeholder) */}
+            <Select
+              value={selectedCategoryId?.toString() || ""}
+              onValueChange={(v) => setSelectedCategoryId(parseInt(v))}
             >
-              + Add Product
-            </motion.button>
+              <SelectTrigger className="w-full sm:w-[220px] bg-secondary/40 border-border/50 text-xs sm:text-sm h-10">
+                <SelectValue placeholder="Select Category" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.categoryId} value={cat.categoryId.toString()}>
+                    {cat.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Status Select (No Label, Clean Placeholder) */}
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full sm:w-[140px] bg-secondary/40 border-border/50 text-xs sm:text-sm h-10">
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active Only</SelectItem>
+                <SelectItem value="inactive">Inactive Only</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Active Category Badge & Count */}
+          <div className="flex items-center justify-between sm:justify-end gap-3 text-xs text-muted-foreground pt-1 sm:pt-0 border-t border-border/20 sm:border-t-0">
+            {selectedCategoryId && (
+              <Badge variant="secondary" className="gap-1 text-xs">
+                {selectedCategoryName}
+                <button
+                  onClick={() => setSelectedCategoryId(categories[0]?.categoryId || null)}
+                  className="ml-1 hover:text-destructive"
+                  title="Clear filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </Badge>
+            )}
+            <span className="font-medium whitespace-nowrap">
+              Showing {products.length} {products.length === 1 ? "service" : "services"}
+            </span>
           </div>
         </div>
-      </div>
 
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <div className="flex items-center gap-3">
-          <Filter className="w-4 h-4 text-muted-foreground" />
-          {selectedCategoryId && (
-            <Badge variant="secondary" className="gap-1">
-              {selectedCategoryName}
-              <button
-                onClick={() => setSelectedCategoryId(categories[0]?.categoryId || null)}
-                className="ml-1 hover:text-destructive"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </Badge>
+        {/* Content Table Area */}
+        <div className="glass-card overflow-x-auto rounded-xl border border-border/50 w-full">
+          {isLoading ? (
+            <LoadingState fullPage />
+          ) : (
+            <Table className="min-w-[680px] w-full">
+              <TableHeader>
+                <TableRow className="border-border/50 hover:bg-transparent">
+                  <TableHead className="text-muted-foreground font-semibold text-xs whitespace-nowrap">Image</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold text-xs whitespace-nowrap">Service Title</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold text-xs whitespace-nowrap">Type</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold text-xs whitespace-nowrap">Price</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold text-xs whitespace-nowrap">Status</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold text-xs text-right whitespace-nowrap">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {products.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-10 text-muted-foreground text-xs sm:text-sm">
+                      No products found for this category and filter.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  products.map((product, index) => (
+                    <motion.tr
+                      key={product.productId}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.02 }}
+                      className="table-row-hover border-border/30"
+                    >
+                      {/* Image */}
+                      <TableCell className="py-2.5">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-secondary/50 overflow-hidden shrink-0 border border-border/30">
+                          <img
+                            src={product.imageUrl || "/placeholder.svg"}
+                            alt={product.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </TableCell>
+
+                      {/* Title */}
+                      <TableCell className="py-2.5 font-medium text-foreground text-xs sm:text-sm">
+                        <span className="line-clamp-1 max-w-[200px]" title={product.title}>
+                          {product.title}
+                        </span>
+                      </TableCell>
+
+                      {/* Type */}
+                      <TableCell className="py-2.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
+                            product.serviceType === "REPAIR"
+                              ? "bg-destructive/10 text-destructive border border-destructive/20"
+                              : "bg-info/10 text-info border border-info/20"
+                          }`}
+                        >
+                          {product.serviceType}
+                        </span>
+                      </TableCell>
+
+                      {/* Price */}
+                      <TableCell className="py-2.5 font-semibold text-primary text-xs sm:text-sm whitespace-nowrap">
+                        ₹{product.price.toLocaleString("en-IN")}
+                      </TableCell>
+
+                      {/* Interactive Switch Status */}
+                      <TableCell className="py-2.5">
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={product.status}
+                            onCheckedChange={() =>
+                              handleToggleStatus(product.productId, product.status, product.title)
+                            }
+                            className="scale-90 sm:scale-100 data-[state=checked]:bg-green-600"
+                          />
+                          <span
+                            className={`text-[11px] sm:text-xs font-medium min-w-[42px] ${
+                              product.status ? "text-green-500 font-semibold" : "text-muted-foreground"
+                            }`}
+                          >
+                            {product.status ? "Active" : "Disabled"}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      {/* Actions */}
+                      <TableCell className="py-2.5 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => navigate(`/products/${product.productId}`)}
+                            className="h-7 w-7 sm:h-8 sm:w-8 text-muted-foreground hover:text-foreground hover:bg-secondary/70"
+                            title="View Details"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => navigate(`/products/edit/${product.productId}`)}
+                            className="h-7 w-7 sm:h-8 sm:w-8 text-blue-500 hover:text-blue-400 hover:bg-blue-500/10"
+                            title="Edit Product"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete(product.productId)}
+                            className="h-7 w-7 sm:h-8 sm:w-8 text-destructive/80 hover:text-destructive hover:bg-destructive/10"
+                            title="Delete Product"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </motion.tr>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">
-          Showing {products.length} products
-        </p>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="glass-card overflow-hidden"
-      >
-        {isLoading ? (
-          <LoadingState />
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground">Image</TableHead>
-                <TableHead className="text-muted-foreground">Title</TableHead>
-                <TableHead className="text-muted-foreground">Type</TableHead>
-                <TableHead className="text-muted-foreground">Price</TableHead>
-                <TableHead className="text-muted-foreground">Status</TableHead>
-                <TableHead className="text-muted-foreground text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {products.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    No products found for this category.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                products.map((product, index) => (
-                  <motion.tr
-                    key={product.productId}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    className="border-border hover:bg-secondary/30"
-                  >
-                    <TableCell>
-                      <div className="w-12 h-12 rounded-lg bg-secondary/50 overflow-hidden">
-                        <img
-                          src={product.imageUrl || "/placeholder.svg"}
-                          alt={product.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-medium text-foreground">
-                      {product.title}
-                    </TableCell>
-                    <TableCell>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${product.serviceType === "REPAIR"
-                        ? "bg-destructive/10 text-destructive"
-                        : "bg-info/10 text-info"
-                        }`}>
-                        {product.serviceType}
-                      </span>
-                    </TableCell>
-                    <TableCell className="font-semibold text-primary">
-                      ₹{product.price}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          checked={product.status}
-                          onCheckedChange={() => handleToggleStatus(product.productId, product.status, product.title)}
-                        />
-                        <span className={`text-xs font-medium ${product.status ? "text-green-500" : "text-muted-foreground"}`}>
-                          {product.status ? "Active" : "Inactive"}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <motion.button
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                          onClick={() => navigate(`/products/${product.productId}`)}
-                          className="p-2 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </motion.button>
-                        <motion.button
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                          onClick={() => navigate(`/products/edit/${product.productId}`)}
-                          className="p-2 rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors"
-                          title="Edit Product"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </motion.button>
-                        <motion.button
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
-                          onClick={() => handleDelete(product.productId)}
-                          className="p-2 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
-                          title="Delete Product"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </motion.button>
-                      </div>
-                    </TableCell>
-                  </motion.tr>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        )}
-      </motion.div>
     </AdminLayout>
   );
 };

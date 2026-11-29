@@ -63,10 +63,7 @@ const Orders = () => {
     return (
       <AdminLayout>
         <PageHeader title="Orders" description="View and manage customer orders" />
-        <LoadingState
-          message="Loading Orders"
-          description="Fetching your latest orders and customer details..."
-        />
+        <LoadingState fullPage />
       </AdminLayout>
     );
   }
@@ -98,8 +95,8 @@ const Orders = () => {
     <AdminLayout>
       <PageHeader title="Orders" description="View and manage customer orders" />
 
-      <div className="glass-card overflow-hidden">
-        <Table>
+      <div className="glass-card overflow-x-auto rounded-xl border border-border/50 w-full">
+        <Table className="min-w-[700px] w-full">
           <TableHeader>
             <TableRow className="border-border/50 hover:bg-transparent">
               <TableHead className="text-muted-foreground font-semibold">Order</TableHead>
