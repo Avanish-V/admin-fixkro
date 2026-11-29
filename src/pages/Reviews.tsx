@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Star, Plus, Search, Edit2, Trash2, MessageSquare, Loader2, ThumbsUp, ThumbsDown, Check } from "lucide-react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -297,9 +298,10 @@ const Reviews = () => {
 
         {/* Reviews List */}
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+          <LoadingState
+            message="Loading Reviews"
+            description="Fetching customer feedback and ratings..."
+          />
         ) : (
           <div className="space-y-4">
             {filteredReviews.map((review, index) => (

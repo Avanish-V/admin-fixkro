@@ -1,7 +1,8 @@
 const isLocal = import.meta.env.VITE_IS_LOCAL === "true";
-const API_URL = isLocal
+const rawApiUrl = isLocal
     ? import.meta.env.VITE_LOCAL_API_URL
     : import.meta.env.VITE_PRODUCTION_API_URL;
+const API_URL = (rawApiUrl || "").replace(/\/+$/, "");
 
 export const apiClient = {
     fetch: async (endpoint: string, options: RequestInit = {}) => {

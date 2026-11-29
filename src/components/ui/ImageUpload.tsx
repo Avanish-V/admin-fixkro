@@ -40,8 +40,8 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     };
 
     return (
-        <div className="space-y-4">
-            <Label>{label}</Label>
+        <div className="space-y-3">
+            {label ? <Label>{label}</Label> : null}
 
             <div className="flex flex-col gap-4">
                 <AnimatePresence mode="wait">

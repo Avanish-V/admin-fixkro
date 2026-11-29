@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LoadingState } from "@/components/ui/LoadingState";
 import {
   Table,
   TableBody,
@@ -58,10 +59,11 @@ const Withdrawals = () => {
   if (isLoading) {
     return (
       <AdminLayout>
-        <PageHeader title="Withdrawal Requests" description="Loading requests..." />
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
+        <PageHeader title="Withdrawal Requests" description="Manage partner withdrawal requests" />
+        <LoadingState
+          message="Loading Withdrawal Requests"
+          description="Fetching withdrawal transactions and payout statuses..."
+        />
       </AdminLayout>
     );
   }

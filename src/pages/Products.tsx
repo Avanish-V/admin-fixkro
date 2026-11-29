@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LoadingState } from "@/components/ui/LoadingState";
 import {
   Select,
   SelectContent,
@@ -194,9 +195,7 @@ const Products = () => {
         className="glass-card overflow-hidden"
       >
         {isLoading ? (
-          <div className="flex items-center justify-center p-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+          <LoadingState />
         ) : (
           <Table>
             <TableHeader>

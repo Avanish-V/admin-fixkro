@@ -15,11 +15,22 @@ export interface UserResponse {
 }
 
 export const fetchUsers = async (): Promise<UserResponse[]> => {
-  const { ok, data } = await apiClient.get("/users");
+  const { ok, data } = await apiClient.get("/admin/users");
   if (!ok || !data.success) {
     throw new Error(data.error?.message || "Failed to fetch users");
   }
   return data.data; // Backend returns List<UserResponse> wrapped in ApiResponse.success
+};
+
+export const updateUserStatus = async (
+  uid: string,
+  status: "ACTIVE" | "INACTIVE" | "BANNED"
+): Promise<UserResponse> => {
+  const { ok, data } = await apiClient.patch(`/admin/users/${uid}/status?status=${status}`, {});
+  if (!ok || !data.success) {
+    throw new Error(data.error?.message || "Failed to update user status");
+  }
+  return data.data;
 };
 
 export const fetchUserByUid = async (uid: string): Promise<UserResponse> => {

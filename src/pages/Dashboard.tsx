@@ -3,8 +3,8 @@ import { AdminLayout } from "@/components/layout/AdminLayout";
 import { StatsCard } from "@/components/ui/StatsCard";
 import { DataTable } from "@/components/ui/DataTable";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { LoadingState } from "@/components/ui/LoadingState";
 import {
-  ShoppingCart,
   Package,
   Users,
   TrendingUp,
@@ -12,22 +12,12 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
-  Loader2,
+  UserCheck,
 } from "lucide-react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-} from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { fetchDashboardStats } from "@/api/dashboard";
 import { fetchAllOrders, OrderResponse } from "@/api/orders";
+import { fetchUsers } from "@/api/users";
 
 const Dashboard = () => {
   const { data: stats, isLoading: isStatsLoading, error: statsError } = useQuery({
@@ -40,9 +30,15 @@ const Dashboard = () => {
     queryFn: fetchAllOrders,
   });
 
+  const { data: usersList = [] } = useQuery({
+    queryKey: ["users"],
+    queryFn: fetchUsers,
+  });
+
   const isLoading = isStatsLoading || isOrdersLoading;
   const error = statsError;
 
+  const totalCustomers = stats?.totalCustomers ?? usersList.length;
   const completedOrdersList = allOrders.filter(order => order.status.toUpperCase() === "COMPLETED");
   const totalCompletedOrders = completedOrdersList.length;
   const totalCompletedRevenue = completedOrdersList.reduce((sum, order) => sum + order.totalAmount, 0);
@@ -74,9 +70,7 @@ const Dashboard = () => {
   if (isLoading) {
     return (
       <AdminLayout>
-        <div className="flex items-center justify-center h-[calc(100vh-200px)]">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        </div>
+        <LoadingState fullPage />
       </AdminLayout>
     );
   }
@@ -104,14 +98,22 @@ const Dashboard = () => {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          <StatsCard
+            title="Total Customers"
+            value={totalCustomers.toLocaleString()}
+            change="Registered users"
+            changeType="positive"
+            icon={UserCheck}
+            delay={0}
+          />
           <StatsCard
             title="Completed Orders"
             value={totalCompletedOrders.toLocaleString()}
             change={stats.growthRate + " from last month"}
             changeType="positive"
             icon={CheckCircle2}
-            delay={0}
+            delay={0.08}
           />
           <StatsCard
             title="Completed Revenue"
@@ -119,7 +121,7 @@ const Dashboard = () => {
             change="+8.2% from last month"
             changeType="positive"
             icon={DollarSign}
-            delay={0.1}
+            delay={0.16}
           />
           <StatsCard
             title="Active Services"
@@ -127,80 +129,16 @@ const Dashboard = () => {
             change="Across categories"
             changeType="neutral"
             icon={Package}
-            delay={0.2}
+            delay={0.24}
           />
           <StatsCard
             title="Professionals"
             value={stats.totalProfessionals.toString()}
-            change="12 online"
+            change="Active technicians"
             changeType="positive"
             icon={Users}
-            delay={0.3}
+            delay={0.32}
           />
-        </div>
-
-        {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="glass-card p-6"
-          >
-            <h3 className="text-lg font-semibold text-foreground mb-4">Revenue Overview</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={stats.revenueData}>
-                <defs>
-                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(32 95% 55%)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="hsl(32 95% 55%)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(222 30% 18%)" />
-                <XAxis dataKey="name" stroke="hsl(215 20% 55%)" />
-                <YAxis stroke="hsl(215 20% 55%)" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(222 47% 10%)",
-                    border: "1px solid hsl(222 30% 18%)",
-                    borderRadius: "8px",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="hsl(32 95% 55%)"
-                  fillOpacity={1}
-                  fill="url(#colorRevenue)"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="glass-card p-6"
-          >
-            <h3 className="text-lg font-semibold text-foreground mb-4">Orders by Month</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={stats.revenueData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(222 30% 18%)" />
-                <XAxis dataKey="name" stroke="hsl(215 20% 55%)" />
-                <YAxis stroke="hsl(215 20% 55%)" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(222 47% 10%)",
-                    border: "1px solid hsl(222 30% 18%)",
-                    borderRadius: "8px",
-                  }}
-                />
-                <Bar dataKey="orders" fill="hsl(32 95% 55%)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </motion.div>
         </div>
 
         {/* Quick Stats */}
@@ -215,7 +153,7 @@ const Dashboard = () => {
               key={stat.label}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.6 + index * 0.1 }}
+              transition={{ delay: 0.4 + index * 0.08 }}
               className="glass-card p-4 flex items-center gap-4"
             >
               <div className={`p-3 rounded-xl bg-secondary/50 ${stat.color}`}>
@@ -233,7 +171,7 @@ const Dashboard = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
+          transition={{ delay: 0.5 }}
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-foreground">Recent Orders</h3>

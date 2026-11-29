@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { LucideIcon } from "lucide-react";
+import { LucideIcon, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StatsCardProps {
@@ -18,50 +18,48 @@ export const StatsCard = ({
   change,
   changeType = "neutral",
   icon: Icon,
-  iconColor = "text-primary",
   delay = 0,
 }: StatsCardProps) => {
+  const ChangeIcon =
+    changeType === "positive" ? TrendingUp :
+    changeType === "negative" ? TrendingDown : Minus;
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay }}
-      whileHover={{ scale: 1.02, y: -5 }}
-      className="stats-card group cursor-pointer"
+      transition={{ duration: 0.3, delay }}
+      className="admin-card p-5 hover:border-primary/30 transition-all duration-200 hover:shadow-md group"
     >
-      <div className="flex items-start justify-between">
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: delay + 0.2 }}
-            className="text-3xl font-bold text-foreground"
-          >
-            {value}
-          </motion.p>
-          {change && (
-            <p
-              className={cn(
-                "text-sm font-medium",
-                changeType === "positive" && "text-success",
-                changeType === "negative" && "text-destructive",
-                changeType === "neutral" && "text-muted-foreground"
-              )}
-            >
-              {change}
-            </p>
-          )}
-        </div>
-        <motion.div
+      <div className="flex items-start justify-between mb-4">
+        <div
           className={cn(
-            "p-3 rounded-xl bg-secondary/50 transition-colors group-hover:bg-primary/10",
-            iconColor
+            "w-10 h-10 rounded-lg flex items-center justify-center transition-colors duration-200",
+            "bg-secondary group-hover:bg-primary/10"
           )}
-          whileHover={{ rotate: 10 }}
         >
-          <Icon className="w-6 h-6" />
-        </motion.div>
+          <Icon className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+        {change && (
+          <span
+            className={cn(
+              "flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full",
+              changeType === "positive" && "bg-emerald-50 text-emerald-700",
+              changeType === "negative" && "bg-red-50 text-red-700",
+              changeType === "neutral" && "bg-secondary text-muted-foreground"
+            )}
+          >
+            <ChangeIcon className="w-3 h-3" />
+            {change}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+          {title}
+        </p>
+        <p className="text-2xl font-bold text-foreground leading-none">{value}</p>
       </div>
     </motion.div>
   );

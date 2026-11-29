@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { DataTable } from "@/components/ui/DataTable";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -242,7 +244,24 @@ const Categories = () => {
     {
       key: "status",
       header: "Status",
-      render: (item: Category) => <StatusBadge status={item.status} />,
+      render: (item: Category) => {
+        const isActive = item.status === "active";
+        return (
+          <div className="flex items-center gap-2.5">
+            <Switch
+              checked={isActive}
+              onCheckedChange={() => handleToggleStatus(item)}
+            />
+            <span
+              className={`text-xs font-semibold ${
+                isActive ? "text-emerald-700" : "text-muted-foreground"
+              }`}
+            >
+              {isActive ? "Active" : "Inactive"}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: "actions",
@@ -254,25 +273,16 @@ const Categories = () => {
             whileTap={{ scale: 0.9 }}
             onClick={() => handleEdit(item)}
             className="p-2 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            title="Edit category"
           >
             <Pencil className="w-4 h-4" />
           </motion.button>
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            onClick={() => handleToggleStatus(item)}
-            className={`p-2 rounded-lg transition-colors ${item.status === "active"
-              ? "bg-success/10 text-success hover:bg-success/20"
-              : "bg-muted text-muted-foreground hover:bg-muted/80"
-              }`}
-          >
-            <Power className="w-4 h-4" />
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
             onClick={() => handleDelete(item.id)}
             className="p-2 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+            title="Delete category"
           >
             <Trash2 className="w-4 h-4" />
           </motion.button>
@@ -289,7 +299,11 @@ const Categories = () => {
         action={{ label: "Add Category", onClick: handleCreate }}
       />
 
-      <DataTable columns={columns} data={categories} keyExtractor={(item) => item.id} />
+      {isLoading ? (
+        <LoadingState />
+      ) : (
+        <DataTable columns={columns} data={categories} keyExtractor={(item) => item.id} />
+      )}
 
       <AnimatePresence>
         {isDialogOpen && (
@@ -414,6 +428,19 @@ const Categories = () => {
                   <p className="text-xs text-muted-foreground">
                     Choose a theme color for this category
                   </p>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border/70">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-semibold text-foreground">Category Status</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {formData.status === "active" ? "Active in customer catalog" : "Hidden from catalog"}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={formData.status === "active"}
+                    onCheckedChange={(checked) => setFormData({ ...formData, status: checked ? "active" : "inactive" })}
+                  />
                 </div>
               </div>
 

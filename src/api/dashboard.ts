@@ -12,6 +12,7 @@ export interface DashboardStats {
     totalRevenue: number;
     activeServices: number;
     totalProfessionals: number;
+    totalCustomers?: number;
     completedToday: number;
     inProgress: number;
     pending: number;

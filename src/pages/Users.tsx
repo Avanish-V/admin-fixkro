@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { DataTable } from "@/components/ui/DataTable";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Input } from "@/components/ui/input";
@@ -105,7 +106,7 @@ const Users = () => {
         transition={{ duration: 0.4 }}
       >
         <div className="flex items-center justify-between mb-6">
-          <PageHeader title="Users" description="Manage all registered users" />
+          <PageHeader title="Customers" description="Manage all registered customers" />
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -115,7 +116,7 @@ const Users = () => {
               <UsersIcon className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Users</p>
+              <p className="text-sm text-muted-foreground">Total Customers</p>
               <p className="text-2xl font-bold text-foreground">
                 {(users?.length || 0).toLocaleString()}
               </p>
@@ -135,9 +136,7 @@ const Users = () => {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center p-12">
-            <p className="text-muted-foreground">Loading users...</p>
-          </div>
+          <LoadingState />
         ) : (
           <DataTable
             columns={columns}

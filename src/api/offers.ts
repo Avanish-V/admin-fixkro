@@ -21,8 +21,8 @@ export interface Offer {
 export interface CreateOfferRequest {
     offerCode: string;
     shortDescription?: string;
-    categoryId: string | null;
-    productId: string | null;
+    categoryId: string | number | null;
+    productId: string | number | null;
     discountType: "FIXED" | "PERCENTAGE";
     discountValue: number;
     expiryDate: string;

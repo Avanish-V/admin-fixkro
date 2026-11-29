@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { LoadingState } from "@/components/ui/LoadingState";
 import {
   Select,
   SelectContent,
@@ -61,10 +62,11 @@ const Orders = () => {
   if (isLoading) {
     return (
       <AdminLayout>
-        <PageHeader title="Orders" description="Loading orders..." />
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
+        <PageHeader title="Orders" description="View and manage customer orders" />
+        <LoadingState
+          message="Loading Orders"
+          description="Fetching your latest orders and customer details..."
+        />
       </AdminLayout>
     );
   }

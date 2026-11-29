@@ -22,14 +22,14 @@ interface DataTableProps<T> {
 
 export function DataTable<T>({ columns, data, keyExtractor }: DataTableProps<T>) {
   return (
-    <div className="glass-card overflow-hidden">
-      <Table>
+    <div className="glass-card overflow-x-auto w-full rounded-xl border border-border/50">
+      <Table className="min-w-[640px] w-full">
         <TableHeader>
           <TableRow className="border-border/50 hover:bg-transparent">
             {columns.map((column) => (
               <TableHead
                 key={column.key}
-                className="text-muted-foreground font-semibold"
+                className="text-muted-foreground font-semibold text-xs whitespace-nowrap"
               >
                 {column.header}
               </TableHead>
@@ -42,11 +42,11 @@ export function DataTable<T>({ columns, data, keyExtractor }: DataTableProps<T>)
               key={keyExtractor(item)}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              transition={{ delay: index * 0.03 }}
               className="table-row-hover border-border/30"
             >
               {columns.map((column) => (
-                <TableCell key={column.key}>
+                <TableCell key={column.key} className="text-xs sm:text-sm py-3">
                   {column.render
                     ? column.render(item)
                     : (item as Record<string, unknown>)[column.key] as React.ReactNode}

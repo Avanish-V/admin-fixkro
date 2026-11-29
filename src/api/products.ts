@@ -48,6 +48,12 @@ export const fetchAllProducts = async (status?: string): Promise<ProductResponse
     return data.data || [];
 };
 
+export const fetchProductById = async (productId: number): Promise<ProductResponse> => {
+    const { ok, data } = await apiClient.get(`/product/${productId}`);
+    if (!ok || !data.success) throw new Error(data.error?.message || "Failed to fetch product");
+    return data.data;
+};
+
 export const createProduct = async (data: CreateProductRequest): Promise<ProductResponse> => {
     const { ok, data: resData } = await apiClient.post("/admin/service", data);
     if (!ok || !resData.success) throw new Error(resData.error?.message || "Failed to create product");

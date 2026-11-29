@@ -63,6 +63,12 @@ export const updateProfessional = async (id: number, data: UpdateProfessionalReq
     return resData.data;
 };
 
+export const updateProfessionalStatus = async (id: number, status: "ACTIVE" | "INACTIVE"): Promise<ProfessionalResponse> => {
+    const { ok, data: resData } = await apiClient.put(`/admin/professionals/${id}`, { status });
+    if (!ok || !resData.success) throw new Error(resData.error?.message || "Failed to update professional status");
+    return resData.data;
+};
+
 export const deleteProfessional = async (id: number): Promise<void> => {
     const { ok, data } = await apiClient.delete(`/admin/professionals/${id}`);
     if (!ok || !data.success) throw new Error(data.error?.message || "Failed to delete professional");
